@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solo Leveling App</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="app-body">
+    <!-- Header -->
+    <header>
+      <h1>⚔️ Solo Leveling</h1>
+      <span id="username-display">Chasseur</span>
+    </header>
+
+    <!-- SECTION : Quêtes du jour -->
+    <main id="section-daily" class="section active">
+      <div class="section-header">
+        <h2>
+          <img
+            src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/spinning-ribbons%20(1).png"
+            class="section-icon"
+          />
+          Quêtes du jour
+        </h2>
+        <span id="daily-timer" class="timer"></span>
+      </div>
+      <div id="daily-quests-list" class="quest-list"></div>
+    </main>
+
+    <!-- SECTION : Quêtes annexes -->
+    <main id="section-side" class="section">
+      <!-- Vue 1 : Grille des zones -->
+      <div id="view-zones">
+        <div class="section-header">
+          <h2>
+            <img
+              src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/cubes.png"
+              class="section-icon"
+            />
+            Zones annexes
+          </h2>
+        </div>
+        <div id="zones-grid" class="zones-grid"></div>
+      </div>
+
+      <!-- Vue 2 : Niveaux d'une zone -->
+      <div id="view-levels" class="hidden">
+        <div class="section-header">
+          <button class="back-btn" onclick="showZones()">← Retour</button>
+          <h2 id="zone-title">Zone</h2>
+        </div>
+        <div id="zone-image-container" class="zone-image-container"></div>
+        <div id="levels-list" class="levels-list"></div>
+      </div>
+
+      <!-- Vue 3 : Séance d'exercices -->
+      <div id="view-workout" class="hidden">
+        <!-- Exercices -->
+        <div id="workout-main">
+          <div class="section-header">
+            <button class="back-btn" onclick="showZones()">← Retour</button>
+            <h2>Séance</h2>
+          </div>
+          <div class="workout-header">
+            <span id="workout-step">Étape 1/3</span>
+            <span id="workout-timer" class="workout-timer">⏱ 00:00</span>
+          </div>
+          <div id="workout-exercise" class="workout-exercise"></div>
+          <button id="workout-next-btn" onclick="nextExercise()">
+            ✅ Valider cette étape
+          </button>
+        </div>
+
+        <!-- Récap final -->
+        <div id="workout-recap" class="hidden">
+          <div class="recap-box">
+            <div class="recap-icon">🏆</div>
+            <h3>Séance terminée !</h3>
+            <div class="recap-stats">
+              <div class="recap-stat">
+                <span class="recap-label">⏱ Temps total</span>
+                <span id="recap-time" class="recap-value">00:00</span>
+              </div>
+              <div class="recap-stat">
+                <span class="recap-label">💪 Exercices</span>
+                <span id="recap-exercises" class="recap-value">0</span>
+              </div>
+              <div class="recap-stat">
+                <span class="recap-label">⭐ XP gagné</span>
+                <span id="recap-xp" class="recap-value">+0 XP</span>
+              </div>
+            </div>
+            <button onclick="backToLevels()">← Retour aux niveaux</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SECTION : Profil -->
+    <main id="section-profile" class="section">
+      <div class="profile-card">
+        <div class="profile-top">
+          <div class="avatar">⚔️</div>
+          <div>
+            <h2 id="player-name">...</h2>
+            <span id="player-level" class="level-badge">LVL 1</span>
+          </div>
+        </div>
+        <div class="xp-bar-container">
+          <div class="xp-bar" id="xp-bar"></div>
+        </div>
+        <p id="xp-text">0 / 100 XP</p>
+        <div class="stats-grid">
+          <div class="stat">
+            <span
+              ><img
+                src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/mailed-fist.png"
+                class="stat-icon"
+              />
+              Force</span
+            ><span id="stat-strength">0</span>
+          </div>
+          <div class="stat">
+            <span
+              ><img
+                src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/cloudy-fork.png"
+                class="stat-icon"
+              />
+              Agilité</span
+            ><span id="stat-agility">0</span>
+          </div>
+          <div class="stat">
+            <span
+              ><img
+                src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/brain.png"
+                class="stat-icon"
+              />
+              Intelligence</span
+            ><span id="stat-intelligence">0</span>
+          </div>
+          <div class="stat">
+            <span
+              ><img
+                src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/sprint.png"
+                class="stat-icon"
+              />
+              Endurance</span
+            ><span id="stat-endurance">0</span>
+          </div>
+        </div>
+        <div id="skill-points-box" class="hidden">
+          <p>✨ Points disponibles : <strong id="skill-points">0</strong></p>
+          <div class="skill-buttons">
+            <button onclick="addStat('strength')"><img src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/mailed-fist%20(1).png" class="btn-icon" /> Force</button>
+            <button onclick="addStat('agility')"><img src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/cloudy-fork%20(1).png" class="btn-icon" /> Agilité</button>
+            <button onclick="addStat('intelligence')"><img src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/brain%20(1).png" class="btn-icon" /> Intelligence</button>
+            <button onclick="addStat('endurance')"><img src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/sprint%20(1).png" class="btn-icon" /> Endurance</button>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()"><img src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/secret-door.png" class="btn-icon" /> Déconnexion</button>
+      </div>
+    </main>
+
+    <!-- SECTION : Classement -->
+    <main id="section-ranking" class="section">
+      <div class="section-header">
+        <h2>
+          <img
+            src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/growth.png"
+            class="section-icon"
+          />
+          Classement
+        </h2>
+      </div>
+      <div id="ranking-list" class="ranking-list"></div>
+    </main>
+
+    <!-- SECTION : Raid -->
+    <main id="section-raid" class="section">
+      <!-- Vue 1 : Liste des boss -->
+      <div id="view-bosses">
+        <div class="section-header">
+          <h2>
+            <img
+              src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/wyvern.png"
+              class="section-icon"
+            />
+            Raid
+          </h2>
+        </div>
+        <div id="bosses-list" class="bosses-list"></div>
+      </div>
+
+      <!-- Vue 2 : Combat -->
+      <div id="view-combat" class="hidden">
+        <div class="section-header">
+          <button class="back-btn" onclick="showBosses()">← Retour</button>
+          <h2>⚔️ Combat</h2>
+        </div>
+
+        <!-- Infos boss -->
+        <div class="combat-boss">
+          <div class="boss-header">
+            <h3 id="combat-boss-name">Boss</h3>
+            <span id="combat-boss-hp" class="boss-hp">❤️ 100/100</span>
+          </div>
+          <div class="boss-hp-bar-container">
+            <div id="boss-hp-bar" class="boss-hp-bar"></div>
+          </div>
+          <div id="combat-boss-img" class="boss-img-placeholder">👹</div>
+        </div>
+
+        <!-- Log de combat -->
+        <div id="combat-log" class="combat-log"></div>
+
+        <!-- Infos joueur -->
+        <div class="combat-player">
+          <div class="player-combat-info">
+            <span>❤️ <span id="player-hp-display">100</span> HP</span>
+            <span>⚔️ Tour <span id="combat-turn">1</span></span>
+          </div>
+          <div class="player-hp-bar-container">
+            <div id="player-hp-bar" class="player-hp-bar"></div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div id="combat-actions" class="combat-actions">
+          <button
+            onclick="combatAction('attack')"
+            class="action-btn attack-btn"
+          >
+            ⚔️ Attaque
+            <span>Force × 2</span>
+          </button>
+          <button
+            onclick="combatAction('defense')"
+            class="action-btn defense-btn"
+          >
+            🛡️ Défense
+            <span>Réduit dégâts</span>
+          </button>
+          <button onclick="combatAction('skill')" class="action-btn skill-btn">
+            ✨ Compétence
+            <span>Intel × 3</span>
+          </button>
+          <button onclick="combatAction('dodge')" class="action-btn dodge-btn">
+            💨 Esquive
+            <span>Agil % chance</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vue 3 : Résultat -->
+      <div id="view-result" class="hidden">
+        <div id="result-box" class="result-box">
+          <div id="result-icon" class="result-icon">🏆</div>
+          <h3 id="result-title">Victoire !</h3>
+          <p id="result-desc"></p>
+          <div class="recap-stats">
+            <div class="recap-stat">
+              <span class="recap-label">⚔️ Tours</span>
+              <span id="result-turns" class="recap-value">0</span>
+            </div>
+            <div class="recap-stat">
+              <span class="recap-label">⭐ XP gagné</span>
+              <span id="result-xp" class="recap-value">0</span>
+            </div>
+          </div>
+          <button onclick="showBosses()">← Retour aux raids</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Barre de navigation bas -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="showSection('daily')">
+        <img
+          class="nav-icon-img"
+          src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/spinning-ribbons%20(1).png"
+          alt="Quêtes"
+        />
+        <span class="nav-label">Quêtes</span>
+      </button>
+      <button class="nav-item" onclick="showSection('side')">
+        <img
+          class="nav-icon-img"
+          src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/cubes.png"
+          alt="Annexes"
+        />
+        <span class="nav-label">Annexes</span>
+      </button>
+      <button class="nav-item" onclick="showSection('profile')">
+        <img
+          class="nav-icon-img"
+          src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/character.png"
+          alt="Profil"
+        />
+        <span class="nav-label">Profil</span>
+      </button>
+      <button class="nav-item" onclick="showSection('ranking')">
+        <img
+          class="nav-icon-img"
+          src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/growth.png"
+          alt="Classement"
+        />
+        <span class="nav-label">Classement</span>
+      </button>
+      <button class="nav-item" onclick="showSection('raid')">
+        <img
+          class="nav-icon-img"
+          src="https://mxvvynnaljmhzxrgsqzc.supabase.co/storage/v1/object/public/images/ui/wyvern.png"
+          alt="Raid"
+        />
+        <span class="nav-label">Raid</span>
+      </button>
+    </nav>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
